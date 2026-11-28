@@ -1,237 +1,180 @@
 # Infrastructure-as-Code-Terraform-Ansible-
+# Infrastructure as Code: Terraform + Ansible + KVM
 
+**A Secure, Automated and Auditable Infrastructure Provisioning Lab**
 
+![Terraform](https://img.shields.io/badge/Terraform-1.11-844FBA?logo=terraform&logoColor=white)
+![Ansible](https://img.shields.io/badge/Ansible-Configuration%20Management-EE0000?logo=ansible&logoColor=white)
+![KVM](https://img.shields.io/badge/Virtualization-KVM%2FQEMU-607D8B)
+![MinIO](https://img.shields.io/badge/State%20Storage-MinIO-C72E49?logo=minio&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)
+![Security](https://img.shields.io/badge/Focus-DevSecOps-success)
 
-Purpose
+## 1. Project Overview
 
-Terraform
+This project demonstrates an automated **Infrastructure as Code (IaC)** workflow for provisioning and securing Linux virtual machines using Terraform, KVM/QEMU, and Ansible.
 
-1.11
+It is designed as a practical infrastructure automation lab inspired by the operational and security requirements of regulated environments, including banking and central banking infrastructure.
 
-Infrastructure provisioning
+The project integrates infrastructure provisioning, configuration management, operating system hardening, remote Terraform state management, CI validation, and security auditing into a repeatable workflow.
 
-Libvirt Provider
+### Project Objectives
 
-~> 0.7.6
+- Automate virtual machine provisioning using Terraform.
+- Manage KVM/QEMU virtualization through libvirt.
+- Configure Linux servers using Ansible.
+- Implement SSH security and OS hardening.
+- Store Terraform state remotely using MinIO.
+- Validate infrastructure code through GitHub Actions.
+- Assess system security using Lynis and OpenSCAP.
+- Maintain an auditable, version-controlled infrastructure workflow.
 
-KVM virtual machine management
+## 2. Technology Stack
 
-KVM/QEMU
+| Technology | Version | Purpose |
+|---|---|---|
+| Terraform | 1.11.x | Infrastructure provisioning |
+| Libvirt Provider | ~> 0.7.6 | KVM virtual machine management |
+| KVM/QEMU | Host-supported | Virtualization platform |
+| Ansible | Compatible release | Configuration management |
+| Lynis | Compatible release | Linux security auditing |
+| OpenSCAP | Compatible release | Security compliance assessment |
+| MinIO | Compatible release | Remote Terraform state storage |
+| GitHub Actions | Latest | CI automation and validation |
+| Ubuntu Server | Compatible release | Guest operating system |
 
-Host-supported
+**Note:** Actual compatibility should be verified against the selected host OS, Terraform provider, Ansible collections, and security content versions.
 
-Virtualization platform
+## 3. Infrastructure Architecture
 
-Ansible
+The project follows a code-driven infrastructure deployment and security assessment workflow.
 
-Compatible release
+```mermaid
+flowchart TD
+    A[Developer] --> B[Git Repository]
+    B --> C[Pull Request Review]
+    C --> D[GitHub Actions CI]
 
-Configuration management and OS hardening
+    D --> E[Terraform Format and Validate]
+    D --> F[Ansible Lint and Syntax Check]
 
-Lynis
+    E --> G[Terraform Plan]
+    F --> G
 
-Latest compatible
+    G --> H[Terraform Apply]
+    H --> I[KVM / QEMU]
+    I --> J[Libvirt Virtual Machines]
 
-Security auditing
+    J --> K[Ansible Configuration]
+    K --> L[OS Security Hardening]
 
-OpenSCAP
+    L --> M[Lynis Security Audit]
+    L --> N[OpenSCAP Compliance Assessment]
 
-Compatible release
+    M --> O[Security Reports]
+    N --> O
 
-CIS-oriented security compliance assessment
+    O --> P[Audit and Review]
+```
 
-MinIO
+### Infrastructure Workflow
 
-Compatible release
+1. Developer creates infrastructure configuration.
+2. Changes are committed to Git.
+3. Pull requests initiate automated CI validation.
+4. Terraform formatting and validation checks run.
+5. Ansible syntax and lint checks run.
+6. Terraform generates an infrastructure execution plan.
+7. Approved changes provision virtual machines through libvirt.
+8. Ansible configures and hardens the operating systems.
+9. Lynis and OpenSCAP perform security assessments.
+10. Assessment results are collected for audit and review.
 
-Remote Terraform state storage
+**Important:** CI validation and production deployment are separate stages. Provisioning should require an approved execution plan and authorized deployment credentials.
 
-GitHub Actions
+## 4. Key Features
 
-Latest
+### 4.1 Infrastructure as Code
 
-CI automation and validation
+- Automated VM provisioning using Terraform.
+- Declarative infrastructure definitions.
+- Repeatable infrastructure deployment.
+- Version-controlled infrastructure configuration.
+- Terraform plan and apply workflow.
+- Infrastructure lifecycle management.
 
-Infrastructure Workflow
+### 4.2 Configuration Management
 
-              Developer
-                  |
-                  v
-             Git Repository
-                  |
-                  v
-           Pull Request Review
-                  |
-                  v
-           GitHub Actions CI
-                  |
-          +-------+-------+
-          |               |
-          v               v
-    Terraform Format   Ansible Lint
-          |               |
-          +-------+-------+
-                  |
-                  v
-          Terraform Provisioning
-                  |
-                  v
-             KVM / libvirt
-                  |
-                  v
-             Virtual Machines
-                  |
-                  v
-          Ansible Configuration
-                  |
-                  v
-            OS Hardening
-                  |
-          +-------+-------+
-          |               |
-          v               v
-        Lynis          OpenSCAP
-          |               |
-          +-------+-------+
-                  |
-                  v
-          Security Assessment
-                  |
-                  v
-           Audit & Reporting
+- Automated Linux server configuration.
+- Standardized operating system settings.
+- Package management and security updates.
+- User and privilege management.
+- SSH configuration management.
+- Reusable Ansible roles and playbooks.
 
-Key Features
+### 4.3 Security Hardening
 
-1. Infrastructure as Code
+The Ansible hardening role is designed to implement:
 
-Automated VM provisioning using Terraform.
+- Disable SSH root login.
+- Disable password-based SSH authentication.
+- Enforce SSH public-key authentication.
+- Apply least-privilege access controls.
+- Configure firewall policies.
+- Apply secure system configurations.
+- Audit Linux security settings.
 
-Declarative infrastructure configuration.
+Security assessment tools:
 
-Repeatable infrastructure deployment.
+- **Lynis:** Identifies Linux security weaknesses and configuration gaps.
+- **OpenSCAP:** Evaluates system configurations against supported security compliance profiles.
 
-Version-controlled infrastructure definitions.
+### 4.4 Remote Terraform State Management
 
-Terraform plan and apply workflow.
+MinIO provides S3-compatible object storage for remote Terraform state.
 
-2. Configuration Management
+Security considerations:
 
-Automated OS configuration using Ansible.
+- Keep Terraform state outside the Git repository.
+- Restrict state access through dedicated credentials.
+- Enable bucket versioning and backup where supported.
+- Use TLS for remote storage connections.
+- Avoid committing secrets or state files.
+- Implement state locking only when supported by the selected backend.
 
-Standardized server configuration.
+**Note:** Terraform's S3-compatible backend locking capabilities depend on the configured backend and Terraform version. Do not assume MinIO automatically provides Terraform state locking.
 
-Automated package and security updates.
+### 4.5 GitOps and CI Automation
 
-User and privilege management.
+- Pull-request-based infrastructure changes.
+- Automated Terraform formatting.
+- Terraform initialization and validation.
+- Ansible syntax validation.
+- Ansible lint checks.
+- Controlled changes through code review.
+- Protected main branch.
+- CI validation before merging.
 
-SSH configuration management.
+## 5. Security Design
 
-3. Security Hardening
+| Security Control | Implementation | Security Objective |
+|---|---|---|
+| SSH Root Login | Disabled | Reduce direct privileged access |
+| Password SSH | Disabled | Reduce password-based attacks |
+| SSH Authentication | Public-key based | Strengthen authentication |
+| Terraform State | Remote MinIO storage | Protect infrastructure metadata |
+| State Locking | Backend-supported mechanism | Prevent concurrent modifications |
+| Git Workflow | Pull requests | Ensure review and accountability |
+| CI Validation | GitHub Actions | Detect configuration errors |
+| OS Hardening | Ansible | Maintain consistent configurations |
+| Security Auditing | Lynis | Identify security weaknesses |
+| Compliance Assessment | OpenSCAP | Evaluate security configurations |
 
-Disable SSH root login.
+**Security principle:** Never store private keys, cloud credentials, MinIO secrets, or sensitive Terraform state files in Git.
 
-Disable password-based SSH authentication.
+## 6. Repository Structure
 
-Enforce SSH public-key authentication.
-
-Apply least-privilege access controls.
-
-Configure firewall policies.
-
-Apply secure system configurations.
-
-Perform security assessments using Lynis and OpenSCAP.
-
-4. Secure Terraform State Management
-
-Store Terraform state remotely using MinIO.
-
-Keep infrastructure state outside the Git repository.
-
-Enable state locking where supported by the selected backend.
-
-Restrict access to state files.
-
-Avoid committing secrets and sensitive infrastructure data.
-
-5. GitOps and CI Automation
-
-Pull-request-based infrastructure changes.
-
-Automated Terraform formatting and validation.
-
-Ansible syntax and lint checks.
-
-Controlled changes through code review.
-
-Protected main branch.
-
-CI-based validation before merging.
-
-Security Design Decisions
-
-Security Control
-
-Implementation
-
-Why It Matters
-
-SSH Root Login
-
-Disabled
-
-Reduces direct privileged access
-
-Password SSH
-
-Disabled
-
-Prevents password-based SSH attacks
-
-SSH Authentication
-
-Public-key based
-
-Improves authentication security
-
-Terraform State
-
-Remote MinIO backend
-
-Protects sensitive infrastructure metadata
-
-State Locking
-
-Backend-supported locking
-
-Prevents concurrent state modifications
-
-Git Workflow
-
-Pull requests
-
-Provides review and accountability
-
-CI Validation
-
-GitHub Actions
-
-Detects configuration errors before deployment
-
-OS Hardening
-
-Ansible
-
-Ensures consistent security configurations
-
-Compliance Checks
-
-Lynis / OpenSCAP
-
-Identifies security configuration gaps
-
-Repository Structure
-
+```text
 terraform-ansible-iac-lab/
 │
 ├── .github/
@@ -268,190 +211,238 @@ terraform-ansible-iac-lab/
 │
 ├── .gitignore
 └── README.md
+```
 
-Getting Started
+## 7. Getting Started
 
-Prerequisites
+### 7.1 Prerequisites
 
-Linux host with KVM/QEMU support.
+Before deploying the infrastructure, prepare:
 
-libvirt and its development dependencies.
+- Linux host with KVM/QEMU virtualization support.
+- CPU virtualization enabled in BIOS/UEFI.
+- Libvirt and required development dependencies.
+- Terraform 1.11.
+- Ansible.
+- SSH key pair.
+- MinIO server for remote state management.
+- Git and GitHub repository access.
 
-Terraform 1.11.
+### 7.2 Prepare the Host
 
-Ansible.
+Follow the host setup guide:
 
-SSH key pair.
-
-MinIO server for remote state management.
-
-Step 1: Prepare the Host
-
-Follow the host setup documentation:
-
+```bash
 docs/ubuntu-host-setup.md
+```
 
-Step 2: Configure SSH Access
+Verify virtualization:
+
+```bash
+sudo apt update
+
+sudo apt install -y qemu-kvm libvirt-daemon-system \
+libvirt-clients virtinst bridge-utils
+
+sudo systemctl enable --now libvirtd
+
+virsh list --all
+```
+
+### 7.3 Configure SSH Access
 
 Follow:
 
+```text
 docs/ssh-key-setup.md
+```
 
-Step 3: Initialize Terraform
+Generate an SSH key pair if one does not already exist:
 
+```bash
+ssh-keygen -t ed25519 -C "terraform-ansible-lab"
+```
+
+Verify SSH connectivity to the provisioned VM:
+
+```bash
+ssh -i ~/.ssh/id_ed25519 ubuntu@VM_IP_ADDRESS
+```
+
+Replace `VM_IP_ADDRESS` with the actual VM address.
+
+### 7.4 Initialize Terraform
+
+Navigate to the Terraform directory:
+
+```bash
 cd terraform
+```
 
+Initialize the working directory:
+
+```bash
 terraform init
+```
 
+Format Terraform configuration:
+
+```bash
 terraform fmt -recursive
+```
 
+Validate the configuration:
+
+```bash
 terraform validate
+```
 
+Generate the execution plan:
+
+```bash
 terraform plan
+```
 
-Step 4: Provision Infrastructure
+### 7.5 Provision Infrastructure
 
-After reviewing the execution plan:
+After reviewing the Terraform execution plan:
 
+```bash
 terraform apply
+```
 
-Step 5: Configure Virtual Machines
+Review the proposed changes and confirm deployment when prompted.
 
+### 7.6 Configure Virtual Machines
+
+Navigate to the Ansible directory:
+
+```bash
 cd ../ansible
+```
 
+Run the configuration playbook:
+
+```bash
 ansible-playbook -i inventory/hosts.ini site.yml
+```
 
-Step 6: Run Security Assessments
+Verify connectivity:
 
-Lynis:
+```bash
+ansible all -i inventory/hosts.ini -m ping
+```
 
-lynis audit system
+### 7.7 Run Security Assessments
 
-OpenSCAP:
+**Lynis**
 
-oscap xccdf eval \
+```bash
+sudo lynis audit system
+```
+
+**OpenSCAP**
+
+```bash
+sudo oscap xccdf eval \
   --profile xccdf_org.ssgproject.content_profile_cis_level1_server \
   --results results.xml \
   /path/to/ssg-ubuntu-ds.xml
+```
 
-Note: OpenSCAP profile identifiers and data stream paths must match the installed operating system's security content.
+The OpenSCAP profile identifier and data stream path must match the security content installed for the target operating system.
 
-Security Validation & Results
+## 8. Security Validation and Reporting
 
-The following table is intended to record actual before-and-after assessment results.
+The project uses before-and-after assessments to evaluate the impact of security hardening.
 
-Security Metric
+| Security Metric | Before Hardening | After Hardening |
+|---|---|---|
+| Lynis Hardening Index | TBD | TBD |
+| OpenSCAP CIS Compliance | TBD | TBD |
+| SSH Root Login | TBD | TBD |
+| Password Authentication | TBD | TBD |
+| Firewall Configuration | TBD | TBD |
+| Critical Security Findings | TBD | TBD |
 
-Before Hardening
+**Assessment integrity:** Actual results will be recorded after running the security tools. No compliance scores, audit results, or security improvements are assumed in advance.
 
-After Hardening
+## 9. DevSecOps Practices Demonstrated
 
-Lynis Hardening Index
+| Practice | Implementation |
+|---|---|
+| Infrastructure as Code | Terraform |
+| Configuration Management | Ansible |
+| Virtualization | KVM/QEMU |
+| Infrastructure Validation | Terraform |
+| OS Security Hardening | Ansible |
+| Remote State Management | MinIO |
+| Version Control | Git |
+| CI Automation | GitHub Actions |
+| Security Auditing | Lynis |
+| Compliance Assessment | OpenSCAP |
+| Change Management | Pull Requests |
+| Infrastructure Reproducibility | Terraform + Ansible |
 
-TBD
-
-TBD
-
-OpenSCAP CIS Compliance
-
-TBD
-
-TBD
-
-SSH Root Login
-
-TBD
-
-TBD
-
-Password Authentication
-
-TBD
-
-TBD
-
-Firewall Configuration
-
-TBD
-
-TBD
-
-Critical Security Findings
-
-TBD
-
-TBD
-
-Note: Results will be populated after running the security assessments. No compliance scores or security improvements are assumed.
-
-DevSecOps Practices Demonstrated
-
-Infrastructure as Code (IaC)
-
-Configuration Management
-
-Infrastructure Validation
-
-SSH Security Hardening
-
-Remote State Management
-
-Git-Based Change Management
-
-Pull Request Reviews
-
-CI Automation
-
-Security Auditing
-
-Compliance Assessment
-
-Infrastructure Reproducibility
-
-Learning Outcomes
+## 10. Learning Outcomes
 
 By completing this project, you will gain practical experience in:
 
-Designing automated infrastructure provisioning workflows.
+- Designing automated infrastructure provisioning workflows.
+- Managing virtual infrastructure using Terraform and KVM.
+- Automating Linux configuration using Ansible.
+- Implementing SSH and operating system security controls.
+- Managing remote Terraform state.
+- Building infrastructure CI pipelines.
+- Performing Linux security assessments.
+- Applying auditability and change-management principles.
+- Understanding infrastructure security practices in regulated environments.
 
-Managing virtual infrastructure using Terraform and KVM.
+## 11. Future Enhancements
 
-Automating Linux configuration using Ansible.
+The following capabilities are planned for future development:
 
-Implementing SSH and operating system security controls.
+- Multi-VM infrastructure deployment.
+- Terraform remote state backup and recovery.
+- Automated Ansible security testing.
+- Prometheus and Grafana infrastructure monitoring.
+- Centralized logging using Loki.
+- Vulnerability scanning integration.
+- Automated CIS compliance reporting.
+- Disaster Recovery (DR) simulation.
+- Infrastructure drift detection.
+- Secrets management using HashiCorp Vault.
+- Automated infrastructure deployment approval workflows.
 
-Managing Terraform remote state.
+## 12. Project Relevance: Banking and Central Bank Infrastructure
 
-Building infrastructure CI pipelines.
+This lab demonstrates infrastructure automation concepts applicable to regulated IT environments.
 
-Performing Linux security assessments.
+Potential application areas include:
 
-Applying auditability and change-management principles.
+- Internal banking application infrastructure.
+- Development and testing environments.
+- Secure Linux server provisioning.
+- Infrastructure configuration management.
+- Security baseline enforcement.
+- Infrastructure audit and reporting.
+- Disaster recovery preparation.
+- Infrastructure change management.
 
-Future Enhancements
+**Disclaimer:** This is an educational infrastructure automation lab inspired by regulated environments. It is not an official Nepal Rastra Bank deployment, certified CIS implementation, or production banking infrastructure.
 
-Multi-VM infrastructure deployment.
+## 13. Author
 
-Terraform remote state backup and recovery.
+**Prem Sharma Bashyal**
 
-Automated Ansible security testing.
+Infrastructure as Code | DevOps | Cloud Infrastructure | Linux Security | Automation
 
-Prometheus and Grafana infrastructure monitoring.
+---
 
-Centralized logging using Loki.
+**Project Focus:** Terraform + Ansible + KVM/QEMU + MinIO + DevSecOps
 
-Vulnerability scanning integration.
+**Repository:** `Infrastructure-as-Code-Terraform-Ansible`
 
-Automated CIS compliance reporting.
 
-Disaster Recovery (DR) simulation.
 
-Infrastructure drift detection.
 
-Secrets management integration using HashiCorp Vault.
-
-Disclaimer
-
-This project is an independent educational implementation inspired by infrastructure automation and security requirements commonly found in regulated financial institutions.
-
-It is not affiliated with, endorsed by, or connected to Nepal Rastra Bank (NRB).
