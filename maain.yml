@@ -1,0 +1,155 @@
+---
+- name: System update
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: safe
+
+- name: अनावश्यक package हटाउने
+  ansible.builtin.apt:
+    name: "{{ unwanted_packages }}"
+    state: absent
+    purge: true
+
+- name: अनावश्यक service बन्द गर्ने
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop: "{{ unwanted_services }}"
+  failed_when: false
+
+- name: आवश्यक security package इन्स्टल
+  ansible.builtin.apt:
+    name: [ufw, fail2ban, auditd, unattended-upgrades, libpam-pwquality, chrony]
+    state: present
+
+# ---------- SSH ----------
+- name: Login banner
+  ansible.builtin.copy:
+    dest: /etc/issue.net
+    content: |
+      अधिकृत प्रयोगकर्ताका लागि मात्र। सबै गतिविधि लग र निगरानी गरिन्छ।
+      Authorized use only. All activity is logged and monitored.
+    mode: "0644"
+
+- name: SSH hardening drop-in
+  ansible.builtin.template:
+    src: 99-nrb-ssh.conf.j2
+    dest: /etc/ssh/sshd_config.d/99-nrb-ssh.conf
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart sshd
+
+# ---------- Firewall (UFW) ----------
+# पहिले allow rule, त्यसपछि मात्र enable (नत्र आफैं बाहिर निस्किन्छ)
+- name: UFW allow rules
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    src: "{{ item.src }}"
+  loop: "{{ ufw_allowed_ports }}"
+
+- name: UFW default deny incoming
+  community.general.ufw:
+    default: deny
+    direction: incoming
+
+- name: UFW default allow outgoing
+  community.general.ufw:
+    default: allow
+    direction: outgoing
+
+- name: UFW enable
+  community.general.ufw:
+    state: enabled
+    logging: "on"
+
+# ---------- Kernel / Network ----------
+- name: sysctl hardening
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/99-nrb.conf
+    reload: true
+  loop:
+    - { key: net.ipv4.ip_forward, value: "0" }
+    - { key: net.ipv4.conf.all.send_redirects, value: "0" }
+    - { key: net.ipv4.conf.all.accept_redirects, value: "0" }
+    - { key: net.ipv4.conf.all.accept_source_route, value: "0" }
+    - { key: net.ipv4.conf.all.rp_filter, value: "1" }
+    - { key: net.ipv4.tcp_syncookies, value: "1" }
+    - { key: net.ipv4.icmp_echo_ignore_broadcasts, value: "1" }
+    - { key: net.ipv4.conf.all.log_martians, value: "1" }
+    - { key: kernel.randomize_va_space, value: "2" }
+    - { key: fs.suid_dumpable, value: "0" }
+
+# ---------- Password policy ----------
+- name: pwquality सेटिङ
+  ansible.builtin.copy:
+    dest: /etc/security/pwquality.conf.d/nrb.conf
+    content: |
+      minlen = 14
+      dcredit = -1
+      ucredit = -1
+      lcredit = -1
+      ocredit = -1
+    mode: "0644"
+  when: false  # डाइरेक्टरी नभए /etc/security/pwquality.conf मा लेख्नुहोस्
+
+# ---------- Audit ----------
+- name: auditd नियम
+  ansible.builtin.copy:
+    dest: /etc/audit/rules.d/nrb.rules
+    content: |
+      -w /etc/passwd -p wa -k identity
+      -w /etc/shadow -p wa -k identity
+      -w /etc/sudoers -p wa -k sudoers
+      -w /etc/sudoers.d/ -p wa -k sudoers
+      -w /etc/ssh/sshd_config -p wa -k sshd
+      -w /var/log/auth.log -p wa -k authlog
+      -a always,exit -F arch=b64 -S execve -F euid=0 -k root_cmd
+    mode: "0640"
+  notify: Restart auditd
+
+# ---------- fail2ban ----------
+- name: fail2ban jail
+  ansible.builtin.copy:
+    dest: /etc/fail2ban/jail.d/sshd.local
+    content: |
+      [sshd]
+      enabled = true
+      maxretry = 3
+      findtime = 10m
+      bantime = 1h
+    mode: "0644"
+  notify: Restart fail2ban
+
+# ---------- Auto security updates ----------
+- name: Unattended upgrades enable
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+    mode: "0644"
+
+# ---------- अनावश्यक filesystem ----------
+- name: अनावश्यक kernel module बन्द
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/nrb-blacklist.conf
+    content: |
+      install cramfs /bin/true
+      install freevxfs /bin/true
+      install hfs /bin/true
+      install udf /bin/true
+      install usb-storage /bin/true
+    mode: "0644"
+
+- name: Enable core services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop: [auditd, fail2ban, chrony, ufw]
