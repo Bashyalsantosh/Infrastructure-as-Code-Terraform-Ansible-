@@ -1,0 +1,6 @@
+cd ansible
+ansible-galaxy collection install community.general ansible.posix
+ansible all -m ping
+ansible-lint
+ansible-playbook site.yml --check --diff   # पहिले dry-run
+ansible-playbook site.yml
