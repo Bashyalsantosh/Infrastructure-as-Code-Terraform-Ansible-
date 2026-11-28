@@ -1,0 +1,23 @@
+---
+# The drop-in is named 00-* so it is read before other files (e.g. cloud-init's
+# 50-cloud-init.conf). sshd uses the first value it finds for each keyword.
+- name: Deploy SSH hardening drop-in
+  ansible.builtin.template:
+    src: sshd_hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/00-hardening.conf
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart sshd
+
+- name: Validate sshd configuration
+  ansible.builtin.command: /usr/sbin/sshd -t
+  changed_when: false
+
+- name: Deploy login banner
+  ansible.builtin.copy:
+    content: "{{ hardening_login_banner }}"
+    dest: /etc/issue.net
+    owner: root
+    group: root
+    mode: "0644"
