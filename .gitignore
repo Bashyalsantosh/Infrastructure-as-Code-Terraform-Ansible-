@@ -1,0 +1,28 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!example.tfvars
+tfplan
+crash.log
+
+# Ansible
+*.retry
+.vault_pass
+ansible/inventory/hosts.generated
+
+# Secrets
+*.pem
+id_*
+!*.pub.example
+
+# Reports (keep folder)
+reports/*
+!reports/.gitkeep
+!reports/README.md
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
