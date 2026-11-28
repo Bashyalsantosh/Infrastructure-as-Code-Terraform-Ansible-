@@ -1,0 +1,9 @@
+docker run -d --name minio -p 9000:9000 -p 9001:9001 \
+  -e MINIO_ROOT_USER=tfadmin \
+  -e MINIO_ROOT_PASSWORD='password' \
+  -v /srv/minio:/data \
+  quay.io/minio/minio server /data --console-address ":9001"
+
+mc alias set nrb http://10.10.10.5:9000 tfadmin 'password'
+mc mb nrb/nrb-tfstate
+mc version enable nrb/nrb-tfstate
