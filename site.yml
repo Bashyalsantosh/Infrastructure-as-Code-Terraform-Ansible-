@@ -1,0 +1,6 @@
+---
+- name: NRB baseline hardening
+  hosts: all
+  become: true
+  roles:
+    - hardening
