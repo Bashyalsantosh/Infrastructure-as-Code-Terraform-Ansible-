@@ -1,0 +1,14 @@
+---
+ssh_allowed_users: ["ansible"]
+ssh_port: 22
+ufw_allowed_ports:
+  - { port: 22, proto: tcp, src: "{{ mgmt_cidr }}" }
+unwanted_packages:
+  - telnet
+  - rsh-client
+  - talk
+  - xinetd
+unwanted_services:
+  - avahi-daemon
+  - cups
+  - rpcbind
