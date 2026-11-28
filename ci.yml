@@ -1,0 +1,65 @@
+stages: [validate, scan, plan, apply]
+
+default:
+  image:
+    name: hashicorp/terraform:1.11
+    entrypoint: [""]
+
+variables:
+  TF_ROOT: terraform
+  TF_VAR_ssh_public_key: $SSH_PUBLIC_KEY   # CI/CD masked variable
+
+fmt-validate:
+  stage: validate
+  script:
+    - cd $TF_ROOT
+    - terraform fmt -check -recursive
+    - terraform init -backend=false
+    - terraform validate
+
+ansible-lint:
+  stage: validate
+  image: python:3.12-slim
+  script:
+    - pip install ansible ansible-lint
+    - cd ansible && ansible-lint
+
+secret-scan:
+  stage: scan
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
+  script:
+    - gitleaks detect --source . --verbose
+
+iac-scan:
+  stage: scan
+  image:
+    name: bridgecrew/checkov:latest
+    entrypoint: [""]
+  script:
+    - checkov -d terraform --quiet
+
+plan:
+  stage: plan
+  script:
+    - cd $TF_ROOT
+    - terraform init
+    - terraform plan -out=tfplan
+  artifacts:
+    paths: [terraform/tfplan]
+    expire_in: 1 day
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+
+apply:
+  stage: apply
+  script:
+    - cd $TF_ROOT
+    - terraform init
+    - terraform apply tfplan
+  when: manual           
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  environment: lab
