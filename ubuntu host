@@ -1,0 +1,8 @@
+sudo apt update
+sudo apt install -y qemu-kvm libvirt-daemon-system libvirt-clients genisoimage
+sudo usermod -aG libvirt,kvm $USER
+
+# Terraform (>= 1.11) 
+sudo mkdir -p /var/lib/libvirt/images/base
+sudo wget -O /var/lib/libvirt/images/base/ubuntu-22.04.img \
+  https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.img
